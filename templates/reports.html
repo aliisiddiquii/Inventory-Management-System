@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">Reports</h3>
+
+<div class="accordion" id="reportsAccordion">
+    <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button" data-bs-toggle="collapse"
+                data-bs-target="#inventory">Inventory Report</button></h2>
+        <div id="inventory" class="accordion-collapse collapse show" data-bs-parent="#reportsAccordion">
+            <div class="accordion-body table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Supplier</th>
+                            <th>Qty</th>
+                            <th>Unit Price</th>
+                            <th>Total Value</th>
+                            <th>Reorder</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in inventory_report %}<tr>
+                            <td>{{ r.product_name }}</td>
+                            <td>{{ r.category_name }}</td>
+                            <td>{{ r.supplier_name }}</td>
+                            <td>{{ r.quantity }}</td>
+                            <td>{{ r.unit_price }}</td>
+                            <td>{{ r.total_value }}</td>
+                            <td>{{ r.reorder_level }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse"
+                data-bs-target="#supplier">Supplier Report</button></h2>
+        <div id="supplier" class="accordion-collapse collapse" data-bs-parent="#reportsAccordion">
+            <div class="accordion-body table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Products</th>
+                            <th>Inventory Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in supplier_report %}<tr>
+                            <td>{{ r.supplier_id }}</td>
+                            <td>{{ r.supplier_name }}</td>
+                            <td>{{ r.products_supplied }}</td>
+                            <td>{{ r.supplied_inventory_value }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse"
+                data-bs-target="#transactions">Transaction Report</button></h2>
+        <div id="transactions" class="accordion-collapse collapse" data-bs-parent="#reportsAccordion">
+            <div class="accordion-body table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Product</th>
+                            <th>Type</th>
+                            <th>Qty</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in transaction_report %}<tr>
+                            <td>{{ r.transaction_date }}</td>
+                            <td>{{ r.product_name }}</td>
+                            <td>{{ r.transaction_type }}</td>
+                            <td>{{ r.quantity }}</td>
+                            <td>{{ r.remarks or '-' }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="accordion-item">
+        <h2 class="accordion-header"><button class="accordion-button collapsed" data-bs-toggle="collapse"
+                data-bs-target="#low-stock">Low Stock Report</button></h2>
+        <div id="low-stock" class="accordion-collapse collapse" data-bs-parent="#reportsAccordion">
+            <div class="accordion-body table-responsive">
+                <table class="table table-sm table-striped">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Current</th>
+                            <th>Reorder Level</th>
+                            <th>Gap</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in low_stock_report %}<tr>
+                            <td>{{ r.product_name }}</td>
+                            <td>{{ r.quantity }}</td>
+                            <td>{{ r.reorder_level }}</td>
+                            <td>{{ r.stock_gap }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<hr>
+<h5 class="mt-4">Advanced SQL Query Results</h5>
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Top Selling Products</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Sold Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in advanced_queries.top_selling %}<tr>
+                            <td>{{ r.product_name }}</td>
+                            <td>{{ r.sold_quantity }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Products Never Sold</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Current Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in advanced_queries.never_sold %}<tr>
+                            <td>{{ r.product_name }}</td>
+                            <td>{{ r.quantity }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Monthly Inventory Movement</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>In</th>
+                            <th>Out</th>
+                            <th>Adjust</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in advanced_queries.monthly_movement %}<tr>
+                            <td>{{ r.month }}</td>
+                            <td>{{ r.total_in }}</td>
+                            <td>{{ r.total_out }}</td>
+                            <td>{{ r.adjustments }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Supplier Performance</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th>POs</th>
+                            <th>Total Value</th>
+                            <th>Avg Lead Days</th>
+                        </tr>
+                    </thead>
+                    <tbody>{% for r in advanced_queries.supplier_performance %}<tr>
+                            <td>{{ r.supplier_name }}</td>
+                            <td>{{ r.total_purchase_orders }}</td>
+                            <td>{{ r.total_procurement_value }}</td>
+                            <td>{{ r.avg_expected_lead_days }}</td>
+                        </tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

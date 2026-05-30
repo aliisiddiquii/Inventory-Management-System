@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">Purchase Orders</h3>
+
+<div class="card mb-4">
+    <div class="card-header">Create Purchase Order</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_purchase_order') }}" id="po-form">
+            <div class="row g-2 mb-2">
+                <div class="col-md-4">
+                    <select class="form-select" name="supplier_id" required>
+                        <option value="">Supplier</option>
+                        {% for s in suppliers %}<option value="{{ s.supplier_id }}">{{ s.supplier_name }}</option>{%
+                        endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3"><input type="date" class="form-control" name="expected_date"></div>
+                <div class="col-md-5"><input class="form-control" name="remarks" placeholder="Remarks"></div>
+            </div>
+
+            <div class="row g-2 align-items-end mb-2">
+                <div class="col-md-5">
+                    <label class="form-label small">Product</label>
+                    <select id="item-product" class="form-select">
+                        <option value="">Select product</option>
+                        {% for p in products %}
+                        <option value="{{ p.product_id }}" data-price="{{ p.unit_price }}">{{ p.product_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Quantity</label>
+                    <input id="item-qty" type="number" min="1" class="form-control" value="1">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small">Unit Cost</label>
+                    <input id="item-cost" type="number" step="0.01" min="0" class="form-control" value="0">
+                </div>
+                <div class="col-md-3">
+                    <button type="button" class="btn btn-outline-primary w-100" onclick="addPoItem()">Add Item</button>
+                </div>
+            </div>
+
+            <input type="hidden" name="items" id="po-items-json">
+            <div class="table-responsive">
+                <table class="table table-sm" id="po-items-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>Unit Cost</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <button class="btn btn-primary" type="submit">Create PO</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-striped table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Supplier</th>
+                    <th>Order Date</th>
+                    <th>Expected</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                    <th>Remarks</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for po in purchase_orders %}
+                <tr>
+                    <td>{{ po.purchase_order_id }}</td>
+                    <td>{{ po.supplier_name }}</td>
+                    <td>{{ po.order_date }}</td>
+                    <td>{{ po.expected_date or '-' }}</td>
+                    <td><span
+                            class="badge bg-{{ 'success' if po.status=='RECEIVED' else 'secondary' if po.status=='CANCELLED' else 'warning' }}">{{
+                            po.status }}</span></td>
+                    <td>${{ '%.2f'|format(po.total_amount or 0) }}</td>
+                    <td>{{ po.remarks or '-' }}</td>
+                    <td>
+                        {% if po.status == 'PENDING' %}
+                        <form method="POST" action="{{ url_for('receive_purchase_order', po_id=po.purchase_order_id) }}"
+                            onsubmit="return confirm('Receive this PO and update stock?')">
+                            <button class="btn btn-sm btn-success">Receive</button>
+                        </form>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let poItems = [];
+
+    document.getElementById('item-product').addEventListener('change', (e) => {
+        const selected = e.target.selectedOptions[0];
+        if (selected && selected.dataset.price) {
+            document.getElementById('item-cost').value = Number(selected.dataset.price).toFixed(2);
+        }
+    });
+
+    function addPoItem() {
+        const productSelect = document.getElementById('item-product');
+        const productId = parseInt(productSelect.value || 0);
+        const productName = productSelect.options[productSelect.selectedIndex]?.text || '';
+        const qty = parseInt(document.getElementById('item-qty').value || 0);
+        const cost = parseFloat(document.getElementById('item-cost').value || 0);
+
+        if (!productId || qty <= 0 || cost < 0) {
+            alert('Enter valid item details');
+            return;
+        }
+
+        poItems.push({ product_id: productId, product_name: productName, quantity_ordered: qty, unit_cost: cost });
+        renderPoItems();
+    }
+
+    function removePoItem(idx) {
+        poItems.splice(idx, 1);
+        renderPoItems();
+    }
+
+    function renderPoItems() {
+        const body = document.querySelector('#po-items-table tbody');
+        body.innerHTML = '';
+
+        poItems.forEach((item, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+        <td>${item.product_name}</td>
+        <td>${item.quantity_ordered}</td>
+        <td>$${item.unit_cost.toFixed(2)}</td>
+        <td>$${(item.quantity_ordered * item.unit_cost).toFixed(2)}</td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="removePoItem(${idx})">X</button></td>
+      `;
+            body.appendChild(tr);
+        });
+
+        document.getElementById('po-items-json').value = JSON.stringify(poItems.map(i => ({
+            product_id: i.product_id,
+            quantity_ordered: i.quantity_ordered,
+            unit_cost: i.unit_cost
+        })));
+    }
+
+    document.getElementById('po-form').addEventListener('submit', function (e) {
+        if (poItems.length === 0) {
+            e.preventDefault();
+            alert('Please add at least one purchase item');
+        }
+    });
+</script>
+{% endblock %}

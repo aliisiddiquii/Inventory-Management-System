@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">Dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <h6>Total Products</h6>
+        <h3>{{ stats.total_products }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <h6>Total Categories</h6>
+        <h3>{{ stats.total_categories }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <h6>Low Stock Products</h6>
+        <h3>{{ stats.low_stock }}</h3>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card stat-card">
+      <div class="card-body">
+        <h6>Inventory Value</h6>
+        <h3>${{ '%.2f'|format(stats.inventory_value or 0) }}</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Recent Transactions</div>
+  <div class="card-body table-responsive">
+    <table class="table table-striped table-sm">
+      <thead>
+      <tr>
+        <th>ID</th><th>Product</th><th>Type</th><th>Quantity</th><th>Date</th><th>Remarks</th>
+      </tr>
+      </thead>
+      <tbody>
+      {% for t in recent_transactions %}
+      <tr>
+        <td>{{ t.transaction_id }}</td>
+        <td>{{ t.product_name }}</td>
+        <td><span class="badge bg-{{ 'success' if t.transaction_type=='IN' else 'warning' if t.transaction_type=='ADJUSTMENT' else 'danger' }}">{{ t.transaction_type }}</span></td>
+        <td>{{ t.quantity }}</td>
+        <td>{{ t.transaction_date }}</td>
+        <td>{{ t.remarks or '-' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

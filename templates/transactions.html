@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">Inventory Transactions</h3>
+
+<div class="card mb-4">
+    <div class="card-header">Record Transaction</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_transaction') }}" class="row g-2">
+            <div class="col-md-4">
+                <select class="form-select" name="product_id" required>
+                    <option value="">Product</option>
+                    {% for p in products %}
+                    <option value="{{ p.product_id }}">{{ p.product_name }} (Current: {{ p.quantity }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="transaction_type" required>
+                    <option value="IN">Stock In</option>
+                    <option value="OUT">Stock Out</option>
+                    <option value="ADJUSTMENT">Adjustment (+/-)</option>
+                </select>
+            </div>
+            <div class="col-md-2"><input class="form-control" type="number" name="quantity" required
+                    placeholder="Quantity"></div>
+            <div class="col-md-3"><input class="form-control" name="remarks" placeholder="Remarks"></div>
+            <div class="col-md-1"><button class="btn btn-primary w-100">Save</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-striped table-sm">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Product</th>
+                    <th>Type</th>
+                    <th>Qty</th>
+                    <th>Date</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in transactions %}
+                <tr>
+                    <td>{{ t.transaction_id }}</td>
+                    <td>{{ t.product_name }}</td>
+                    <td>{{ t.transaction_type }}</td>
+                    <td>{{ t.quantity }}</td>
+                    <td>{{ t.transaction_date }}</td>
+                    <td>{{ t.remarks or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

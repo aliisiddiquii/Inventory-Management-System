@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block content %}
+<h3 class="mb-3">Suppliers</h3>
+
+<div class="card mb-4">
+    <div class="card-header">Add Supplier</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_supplier') }}" class="row g-2">
+            <div class="col-md-3"><input class="form-control" name="supplier_name" placeholder="Supplier Name" required>
+            </div>
+            <div class="col-md-2"><input class="form-control" name="email" placeholder="Email"></div>
+            <div class="col-md-2"><input class="form-control" name="phone" placeholder="Phone"></div>
+            <div class="col-md-3"><input class="form-control" name="address" placeholder="Address"></div>
+            <div class="col-md-2"><button class="btn btn-primary w-100">Add</button></div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body table-responsive">
+        <table class="table table-striped table-sm align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Address</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in suppliers %}
+                <tr>
+                    <td>{{ s.supplier_id }}</td>
+                    <td>{{ s.supplier_name }}</td>
+                    <td>{{ s.email or '-' }}</td>
+                    <td>{{ s.phone or '-' }}</td>
+                    <td>{{ s.address or '-' }}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse"
+                            data-bs-target="#edit-{{ s.supplier_id }}">Edit</button>
+                        <form class="d-inline" method="POST"
+                            action="{{ url_for('delete_supplier', supplier_id=s.supplier_id) }}"
+                            onsubmit="return confirm('Delete supplier?')">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr class="collapse" id="edit-{{ s.supplier_id }}">
+                    <td colspan="6">
+                        <form method="POST" action="{{ url_for('update_supplier', supplier_id=s.supplier_id) }}"
+                            class="row g-2">
+                            <div class="col-md-3"><input class="form-control" name="supplier_name"
+                                    value="{{ s.supplier_name }}" required></div>
+                            <div class="col-md-2"><input class="form-control" name="email" value="{{ s.email or '' }}">
+                            </div>
+                            <div class="col-md-2"><input class="form-control" name="phone" value="{{ s.phone or '' }}">
+                            </div>
+                            <div class="col-md-3"><input class="form-control" name="address"
+                                    value="{{ s.address or '' }}"></div>
+                            <div class="col-md-2"><button class="btn btn-success w-100">Save</button></div>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

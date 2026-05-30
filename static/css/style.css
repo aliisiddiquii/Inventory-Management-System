@@ -1,0 +1,15 @@
+body {
+    background-color: #f5f7fb;
+}
+
+.card {
+    border: 1px solid #e5e7eb;
+}
+
+.stat-card {
+    background: linear-gradient(135deg, #ffffff, #f8fbff);
+}
+
+table {
+    font-size: 0.9rem;
+}
